@@ -19,6 +19,12 @@ const createPostValidator = [
     .optional()
     .custom((value) => Array.isArray(value) || typeof value === 'string')
     .withMessage('Tags must be an array of strings or comma-separated text'),
+
+  body('category')
+    .optional()
+    .trim()
+    .isLength({ min: 1, max: 50 })
+    .withMessage('Category must be between 1 and 50 characters'),
 ];
 
 const updatePostValidator = [
@@ -40,6 +46,12 @@ const updatePostValidator = [
     .optional()
     .custom((value) => Array.isArray(value) || typeof value === 'string')
     .withMessage('Tags must be an array of strings or comma-separated text'),
+
+  body('category')
+    .optional()
+    .trim()
+    .isLength({ min: 1, max: 50 })
+    .withMessage('Category must be between 1 and 50 characters'),
 ];
 
 module.exports = {

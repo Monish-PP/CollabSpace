@@ -21,6 +21,13 @@ const postSchema = new mongoose.Schema(
       required: true,
       index: true,
     },
+    category: {
+      type: String,
+      trim: true,
+      lowercase: true,
+      default: 'general',
+      index: true,
+    },
     tags: {
       type: [String],
       default: [],

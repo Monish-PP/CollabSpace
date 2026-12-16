@@ -46,12 +46,13 @@ const deletePostCascade = async (postId) => {
 
 // POST /api/posts
 const createPost = asyncHandler(async (req, res) => {
-  const { title, content, tags } = req.body;
+  const { title, content, tags, category } = req.body;
 
   const post = await Post.create({
     title: title.trim(),
     content: content.trim(),
     author: req.user._id,
+    category: category ? String(category).trim().toLowerCase() : 'general',
     tags: parseTagsInput(tags),
   });
 
@@ -81,6 +82,10 @@ const getPosts = asyncHandler(async (req, res) => {
     if (tagList.length > 0) {
       filter.tags = { $in: tagList };
     }
+  }
+
+  if (req.query.category && req.query.category !== 'all') {
+    filter.category = String(req.query.category).trim().toLowerCase();
   }
 
   if (req.query.author) {
@@ -211,14 +216,15 @@ const updatePost = asyncHandler(async (req, res) => {
     throw new AppError('You are not authorized to update this post', 403, 'FORBIDDEN');
   }
 
-  const { title, content, tags } = req.body;
-  if (title === undefined && content === undefined && tags === undefined) {
+  const { title, content, tags, category } = req.body;
+  if (title === undefined && content === undefined && tags === undefined && category === undefined) {
     throw new AppError('No fields provided for update', 400, 'EMPTY_UPDATE');
   }
 
   if (title !== undefined) post.title = title.trim();
   if (content !== undefined) post.content = content.trim();
   if (tags !== undefined) post.tags = parseTagsInput(tags);
+  if (category !== undefined) post.category = String(category).trim().toLowerCase() || 'general';
 
   await post.save();
   await post.populate('author', AUTHOR_FIELDS);
